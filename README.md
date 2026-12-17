@@ -1,10 +1,10 @@
 # sapcc-skill — SAP Commerce Cloud Agent Skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/eljoujat/sapcc-skill?style=flat&logo=github)](https://github.com/eljoujat/sapcc-skill/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/eljoujat/sapcc-skill?style=flat&logo=github)](https://github.com/eljoujat/sapcc-skill/network/members)
-[![Latest Release](https://img.shields.io/github/v/release/eljoujat/sapcc-skill?logo=github)](https://github.com/eljoujat/sapcc-skill/releases/latest)
-[![Last Commit](https://img.shields.io/github/last-commit/eljoujat/sapcc-skill?logo=github)](https://github.com/eljoujat/sapcc-skill/commits/main)
+[![GitHub stars](https://img.shields.io/github/stars/eljaoujat/sapcc-skill?style=flat&logo=github)](https://github.com/eljaoujat/sapcc-skill/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/eljaoujat/sapcc-skill?style=flat&logo=github)](https://github.com/eljaoujat/sapcc-skill/network/members)
+[![Latest Release](https://img.shields.io/github/v/release/eljaoujat/sapcc-skill?logo=github)](https://github.com/eljaoujat/sapcc-skill/releases/latest)
+[![Last Commit](https://img.shields.io/github/last-commit/eljaoujat/sapcc-skill?logo=github)](https://github.com/eljaoujat/sapcc-skill/commits/main)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-2ea44f)](https://agentskills.io)
 [![npm](https://img.shields.io/badge/powered%20by-sapcc--hac--client-blue)](https://www.npmjs.com/package/sapcc-hac-client)
 [![npm](https://img.shields.io/badge/powered%20by-sapcc--portal--cli-blue)](https://www.npmjs.com/package/sapcc-portal-cli)
@@ -44,21 +44,21 @@ Just ask in plain English — the agent picks FlexSearch, Groovy or the Cloud Po
 
 ```bash
 # Any agent (Claude Code, Cursor, Copilot, Pi, ...)
-npx skills add github:eljoujat/sapcc-skill
+npx skills add github:eljaoujat/sapcc-skill
 # Then install dependencies explicitly in the installed skill directory:
 cd <skill-dir> && npm install
 ```
 
 ```bash
 # Manual install — Pi
-git clone https://github.com/eljoujat/sapcc-skill.git \
+git clone https://github.com/eljaoujat/sapcc-skill.git \
   ~/.pi/agent/skills/sapcc-skill
 cd ~/.pi/agent/skills/sapcc-skill && npm install
 ```
 
 ```bash
 # Manual install — Claude Code / Codex
-git clone https://github.com/eljoujat/sapcc-skill.git \
+git clone https://github.com/eljaoujat/sapcc-skill.git \
   ~/.claude/skills/sapcc-skill
 cd ~/.claude/skills/sapcc-skill && npm install
 ```
@@ -339,7 +339,7 @@ The script resolves credentials in this order (first match wins):
 
 ## 📄 License
 
-MIT © [Youssef El Jaoujat](https://github.com/eljoujat)
+MIT © [Youssef El Jaoujat](https://github.com/eljaoujat)
 
 ---
 

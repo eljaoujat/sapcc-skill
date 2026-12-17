@@ -3,7 +3,7 @@ name: Feature Request
 about: Suggest a new capability or improvement for sapcc-skill
 title: '[FEAT] '
 labels: enhancement
-assignees: eljoujat
+assignees: eljaoujat
 ---
 
 ## Problem / Motivation

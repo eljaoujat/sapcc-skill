@@ -52,7 +52,7 @@ By participating, you agree to uphold it.
 ## Reporting Bugs
 
 Before opening a bug report, please:
-- Search [existing issues](https://github.com/eljoujat/sapcc-skill/issues) to avoid duplicates
+- Search [existing issues](https://github.com/eljaoujat/sapcc-skill/issues) to avoid duplicates
 - Check the [Troubleshooting section](README.md#troubleshooting) in the README
 
 When opening a bug report, use the **Bug Report** issue template and include:
@@ -131,4 +131,4 @@ chore: bump sapcc-hac-client to 1.1.0
 
 ## Questions?
 
-Open a [Discussion](https://github.com/eljoujat/sapcc-skill/discussions) or reach out at **youssef.el.jaoujat@gmail.com**.
+Open a [Discussion](https://github.com/eljaoujat/sapcc-skill/discussions) or reach out at **youssef.el.jaoujat@gmail.com**.

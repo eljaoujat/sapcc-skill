@@ -24,21 +24,21 @@
   "author": {
     "name": "Youssef El Jaoujat",
     "email": "youssef.el.jaoujat@gmail.com",
-    "url": "https://github.com/eljoujat"
+    "url": "https://github.com/eljaoujat"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eljoujat/sapcc-skill.git"
+    "url": "git+https://github.com/eljaoujat/sapcc-skill.git"
   },
   "bugs": {
-    "url": "https://github.com/eljoujat/sapcc-skill/issues"
+    "url": "https://github.com/eljaoujat/sapcc-skill/issues"
   },
-  "homepage": "https://github.com/eljoujat/sapcc-skill#readme",
+  "homepage": "https://github.com/eljaoujat/sapcc-skill#readme",
   "dependencies": {
-    "sapcc-hac-client": "^1.0.3",
-    "sapcc-portal-cli": "^1.0.0",
-    "dotenv": "^16.4.5"
+    "sapcc-hac-client": "1.0.3",
+    "sapcc-portal-cli": "1.0.0",
+    "dotenv": "16.6.1"
   },
   "engines": {
     "node": ">=18.0.0"
