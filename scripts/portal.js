@@ -21,6 +21,7 @@ const { parseCli, describe, usageText } = require('./lib/portal-commands');
 const { PolicyError } = require('./lib/errors');
 const policyLib = require('./lib/policy');
 const { print, fail } = require('./lib/cli');
+const envCheck = require('./lib/env-check');
 
 const DEFAULT_API_URL = 'https://portalapi.commerce.ondemand.com/v2';
 
@@ -49,6 +50,7 @@ async function main() {
   const { assertDependencies, loadEnv } = require('./lib/deps');
   assertDependencies({ pkgs: ['sapcc-portal-cli', 'dotenv'] });
   const envLoaded = loadEnv({ envFilePath: flags['env-file'], debugVar: 'PORTAL_DEBUG', tag: 'sapcc-skill' });
+  envCheck.assertConfigured(process.env, { label: 'Cloud Portal', names: envCheck.PORTAL_VARS, envLoaded });
 
   policyLib.assertAllowedUrl(process.env.PORTAL_API_URL || DEFAULT_API_URL, { label: 'PORTAL_API_URL', suffixes: ['commerce.ondemand.com'], policy });
   if (process.env.PORTAL_TOKEN_ENDPOINT) {
@@ -66,13 +68,17 @@ async function main() {
 
   let client;
   try { client = createClient({ envPath: flags['env-file'] }); } catch (e) {
-    e.detail = 'Set PORTAL_SUBSCRIPTION_CODE, PORTAL_TOKEN_ENDPOINT, PORTAL_CLIENT_ID, PORTAL_CLIENT_SECRET and PORTAL_RESOURCE in your .env file.';
+    e.detail = 'Set PORTAL_SUBSCRIPTION_CODE, PORTAL_TOKEN_ENDPOINT, PORTAL_CLIENT_ID, PORTAL_CLIENT_SECRET and PORTAL_RESOURCE in your .env file (run scripts/setup.js for a guided checklist).';
     throw e;
   }
 
   // ── Phase 3: execution ───────────────────────────────────────────────────
   if (parsed.kind === 'health') {
-    try { await client.listEnvironments({}); } catch (e) { throw new Error(`Health check failed: ${e.message}`); }
+    try { await client.listEnvironments({}); } catch (e) {
+      const err = new Error(`Health check failed: ${e.message}`);
+      err.detail = envCheck.connectionHint(e.message) || undefined;
+      throw err;
+    }
     ok(undefined, { message: 'Authentication successful', apiUrl: process.env.PORTAL_API_URL || DEFAULT_API_URL, subscriptionCode: process.env.PORTAL_SUBSCRIPTION_CODE, envLoaded });
     return;
   }
@@ -86,7 +92,9 @@ async function main() {
 
   let result;
   try { result = await parsed.def.run(client, parsed.positionals, parsed.flags); } catch (e) {
-    throw new Error(`Portal API error: ${e.message}`);
+    const err = new Error(`Portal API error: ${e.message}`);
+    err.detail = envCheck.connectionHint(e.message) || undefined;
+    throw err;
   }
   ok(result);
 }

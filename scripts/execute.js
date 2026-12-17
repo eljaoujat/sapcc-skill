@@ -23,6 +23,7 @@ const { UsageError, PolicyError } = require('./lib/errors');
 const { scanGroovy } = require('./lib/groovy-scan');
 const policyLib = require('./lib/policy');
 const { print, fail } = require('./lib/cli');
+const envCheck = require('./lib/env-check');
 
 const SPEC = {
   ...GLOBAL_FLAGS,
@@ -101,6 +102,7 @@ async function main() {
   const { assertDependencies, loadEnv } = require('./lib/deps');
   assertDependencies({ pkgs: ['sapcc-hac-client', 'dotenv'] });
   const envLoaded = loadEnv({ envFilePath: flags['env-file'], debugVar: 'HAC_DEBUG', tag: 'sapcc-skill' });
+  envCheck.assertConfigured(process.env, { label: 'HAC', names: envCheck.HAC_VARS, envLoaded });
 
   if (process.env.HAC_URL) {
     const url = policyLib.assertAllowedUrl(process.env.HAC_URL, { label: 'HAC_URL', suffixes: ['commerce.ondemand.com'], allowLoopback: true, policy });
@@ -124,13 +126,17 @@ async function main() {
 
   let client;
   try { client = createClient(); } catch (e) {
-    e.detail = 'Set HAC_URL, HAC_USERNAME and HAC_PASSWORD in your .env file.';
+    e.detail = 'Set HAC_URL, HAC_USERNAME and HAC_PASSWORD in your .env file (run scripts/setup.js for a guided checklist).';
     throw e;
   }
 
   // ── Phase 3: execution ───────────────────────────────────────────────────
   if (flags['health-check']) {
-    try { await client.authenticate(); } catch (e) { throw new Error(`Health check failed: ${e.message}`); }
+    try { await client.authenticate(); } catch (e) {
+      const err = new Error(`Health check failed: ${e.message}`);
+      err.detail = envCheck.connectionHint(e.message) || undefined;
+      throw err;
+    }
     print({ success: true, message: 'Authentication successful', hacUrl: process.env.HAC_URL, username: process.env.HAC_USERNAME, envLoaded });
     return;
   }
@@ -141,7 +147,9 @@ async function main() {
       ? await client.executeFlexSearch(flags.query, { maxCount: flags['max-count'] || 200, user: flags.user || 'admin', locale: flags.locale || 'en' })
       : await client.executeGroovy(source, { commit: Boolean(flags.commit), scriptType: flags['script-type'] || 'groovy' });
   } catch (e) {
-    throw new Error(`${flags.type === 'flexsearch' ? 'FlexSearch' : 'Groovy'} execution error: ${e.message}`);
+    const err = new Error(`${flags.type === 'flexsearch' ? 'FlexSearch' : 'Groovy'} execution error: ${e.message}`);
+    err.detail = envCheck.connectionHint(e.message) || undefined;
+    throw err;
   }
 
   print(result);
