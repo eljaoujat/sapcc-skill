@@ -30,7 +30,7 @@ sapcc-skill/
 ├── SKILL.md                          # Agent Skills manifest — name, description, metadata
 ├── package.json                      # npm package (name: sapcc-skill, v2.2.0)
 ├── .env.example                      # Credentials template (HAC_* and PORTAL_*)
-├── .gitignore                        # Excludes .env, node_modules, *.stamp
+├── .gitignore                        # Excludes .env, node_modules
 │
 ├── scripts/
 │   ├── lib/                          # policy, args, groovy-scan, portal-commands (pure, unit-tested)
@@ -70,7 +70,7 @@ This is the **only entry point** for the skill. It is a self-contained Node.js C
 ```
 execute.js invoked
       │
-      ├─ ensureDeps()           Auto-installs npm deps on first run (stamp file prevents repeat)
+      ├─ assertDependencies()   Fails with JSON install guidance if packages are missing (never installs)
       │
       ├─ Parse argv             Custom arg parser (no external dep like yargs/commander)
       │
@@ -136,22 +136,16 @@ execute.js invoked
 }
 ```
 
-### Auto-install mechanism
+### Dependency installation
 
-`ensureDeps()` runs synchronously at startup:
-1. Checks for `node_modules/.sapcc-hac-installed` stamp → skip if exists
-2. Checks for `node_modules/sapcc-hac-client` → write stamp and skip
-3. Otherwise runs `npm install --prefer-offline --no-audit --no-fund --loglevel=error`
-4. Writes stamp on success
-
-**Never call `npm install` manually** — it is handled automatically.
+The CLI never installs dependencies at runtime. `assertDependencies()` (in `scripts/lib/deps.js`) only checks that the packages resolve and otherwise fails with a JSON error and install guidance. Users must review `package.json` and run `npm install` in the skill directory before first use.
 
 ---
 
 ## Key File: `scripts/portal.js`
 
 Cloud Portal counterpart of `execute.js`, delegating to **`sapcc-portal-cli`**. Same conventions: JSON-only
-output, auto-install (`node_modules/.sapcc-portal-installed` stamp), `.env` resolution order identical to
+output, explicit dependency installation required, `.env` resolution order identical to
 `execute.js` but for `PORTAL_*` variables.
 
 ### Command shape
@@ -222,7 +216,7 @@ Read-only by default. Do not weaken these when modifying the code — tests in `
 | `lib/args.js` | Strict argv parser (unknown flag / missing value / bad enum or number = `UsageError`) |
 
 Policy variables (set by the **user** in the shell, never in `.env`): `SAPCC_ALLOW_WRITE`, `SAPCC_PROD_ENVIRONMENTS`, `SAPCC_PROD_HOSTS`, `SAPCC_ALLOW_CUSTOM_HOSTS`.
-Exit codes: `0` ok · `1` error / failed script · `2` usage · `3` policy block. Validation, policy and `--dry-run` run **before** `npm install` and before any network access.
+Exit codes: `0` ok · `1` error / failed script · `2` usage · `3` policy block. Validation, policy and `--dry-run` run **before** the dependency check and before any network access.
 Adding a Portal command = add an entry in `COMMANDS` with an honest `risk`; run `npm test` (offline, no SAP instance needed).
 
 ## Environment Variables
@@ -413,7 +407,7 @@ node <skill-dir>/scripts/portal.js --health-check
 
 - ❌ Do not add a build step or TypeScript — keep it plain Node.js CommonJS
 - ❌ Do not add a test runner requiring a live SAP CC instance in CI — `npm test` is offline (`node:test`); use `--health-check` manually
-- ❌ Do not call `npm install` from code other than `ensureDeps()` in `execute.js` / `portal.js`
+- ❌ Do not run package-manager commands from the skill's runtime scripts; dependency installation must be an explicit user step
 - ❌ Do not log credentials to stdout/stderr (even partially)
 - ❌ Do not change `HAC_URL` / `HAC_USERNAME` / `HAC_PASSWORD` env var names — they are defined by `sapcc-hac-client`
 - ❌ Do not change `PORTAL_*` env var names — they are defined by `sapcc-portal-cli`
@@ -449,8 +443,8 @@ feat(portal): add sccp roles assign wrapper command
 | `ECONNREFUSED` / `ETIMEDOUT` | Network issue or wrong URL | Check URL / VPN / IP allowlist (never disable TLS verification) |
 | Exit code 3 / `violations` | Blocked by safety policy | Read `violations[].hint`; ask the user (see Safety policy) |
 | Exit code 2 | Usage error (strict parser) | Fix the flag named in the error; `--help` |
-| `sapcc-hac-client not found` | Auto-install failed | Run `npm install` manually in skill dir |
-| `sapcc-portal-cli not found` | Auto-install failed | Run `npm install` manually in skill dir |
+| `sapcc-hac-client is not installed` | Dependencies not installed | Review `package.json`, then run `npm install` in skill dir |
+| `sapcc-portal-cli is not installed` | Dependencies not installed | Review `package.json`, then run `npm install` in skill dir |
 | FlexSearch returns 0 rows | Wrong type name / missing filter | Check `{versionID} IS NULL` for orders; verify catalog filter |
 | Groovy `MissingMethodException` | Wrong Spring bean name | See `references/groovy-patterns.md` bean name table |
 | Groovy changes not persisted | Missing `--commit` | Add `--commit` flag for write operations |

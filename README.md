@@ -45,6 +45,8 @@ Just ask in plain English — the agent picks FlexSearch, Groovy or the Cloud Po
 ```bash
 # Any agent (Claude Code, Cursor, Copilot, Pi, ...)
 npx skills add github:eljoujat/sapcc-skill
+# Then install dependencies explicitly in the installed skill directory:
+cd <skill-dir> && npm install
 ```
 
 ```bash
@@ -60,6 +62,8 @@ git clone https://github.com/eljoujat/sapcc-skill.git \
   ~/.claude/skills/sapcc-skill
 cd ~/.claude/skills/sapcc-skill && npm install
 ```
+
+The scripts never install dependencies automatically. Review `package.json` and run `npm install` in the skill directory before using either CLI.
 
 ### 2. Configure credentials
 
@@ -325,8 +329,8 @@ The script resolves credentials in this order (first match wins):
 | `ECONNREFUSED` / `ETIMEDOUT` | Check network / VPN / IP allowlist (do not disable TLS verification) |
 | FlexSearch syntax error | Check type names and attribute aliases in [flexsearch-guide.md](references/flexsearch-guide.md) |
 | Groovy `MissingMethodException` | Verify bean name in [groovy-patterns.md](references/groovy-patterns.md) |
-| `sapcc-hac-client not found` | Run `npm install` in the skill directory |
-| `sapcc-portal-cli not found` | Run `npm install` in the skill directory |
+| `sapcc-hac-client is not installed` | Run `npm install` in the skill directory |
+| `sapcc-portal-cli is not installed` | Run `npm install` in the skill directory |
 | `Unknown command` (portal.js) | Check the command reference in [portal-guide.md](references/portal-guide.md) |
 
 ---

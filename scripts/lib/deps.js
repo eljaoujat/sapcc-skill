@@ -3,32 +3,22 @@
 const path = require('path');
 const fs = require('fs');
 
+const SKILL_DIR = path.join(__dirname, '..', '..');
+
 /**
- * Installs the skill dependencies on first use (stamp file prevents repeats).
- * NOTE: runtime installation is scheduled for rework (see roadmap step 2).
+ * Verifies that the required packages are installed. NEVER installs anything:
+ * dependency installation is an explicit user step (`npm install` in the skill dir).
  * Only called AFTER argument validation and policy checks have passed.
  */
-function ensureDeps({ pkg, stampName, tag }) {
-  const skillDir = path.join(__dirname, '..', '..');
-  const nmDir = path.join(skillDir, 'node_modules');
-  const stampFile = path.join(nmDir, stampName);
-
-  if (fs.existsSync(stampFile)) return;
-  if (fs.existsSync(path.join(nmDir, pkg))) {
-    try { fs.writeFileSync(stampFile, new Date().toISOString()); } catch (_) { /* read-only install dir */ }
-    return;
-  }
-
-  process.stderr.write(`[${tag}] First run – installing dependencies...\n`);
-  try {
-    require('child_process').execSync('npm install --prefer-offline --no-audit --no-fund --loglevel=error', {
-      cwd: skillDir, stdio: ['ignore', 'ignore', 'pipe'], timeout: 90_000,
-    });
-    try { fs.writeFileSync(stampFile, new Date().toISOString()); } catch (_) { /* ignore */ }
-    process.stderr.write(`[${tag}] Dependencies installed.\n`);
-  } catch (e) {
-    process.stderr.write(`[${tag}] npm install failed: ${e.message}\n`);
-  }
+function assertDependencies({ pkgs }) {
+  const paths = [SKILL_DIR, __dirname, process.cwd()];
+  const missing = pkgs.filter((name) => {
+    try { require.resolve(name, { paths }); return false; } catch (_) { return true; }
+  });
+  if (missing.length === 0) return;
+  const e = new Error(`${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not installed.`);
+  e.detail = `Review package.json, then install dependencies explicitly: cd ${SKILL_DIR} && npm install`;
+  throw e;
 }
 
 /** Loads the first existing .env (explicit → cwd → skill dir). */
@@ -49,4 +39,4 @@ function loadEnv({ envFilePath, debugVar, tag }) {
   return false;
 }
 
-module.exports = { ensureDeps, loadEnv };
+module.exports = { assertDependencies, loadEnv };

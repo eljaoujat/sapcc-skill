@@ -51,7 +51,7 @@ Verify setup:
 node <skill-dir>/scripts/portal.js --health-check
 ```
 
-Dependencies (`sapcc-portal-cli`) are auto-installed on first run, same mechanism as `execute.js`.
+Dependencies (`sapcc-portal-cli`) must be installed explicitly in the skill directory (`npm install`); `portal.js` never installs packages itself.
 
 ---
 
