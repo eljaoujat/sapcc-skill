@@ -2,7 +2,7 @@
 name: sapcc-skill
 description: SAP Commerce Cloud skill for querying, administrating and operating a SAP CC instance, including Cloud Portal DevOps operations. Use this skill when the user asks to query, inspect, modify or administrate SAP Commerce Cloud data (products, orders, customers, cronjobs, business logic) via HAC, or to manage CCv2 Cloud Portal resources (environments, builds, deployments, backups, scaling, endpoints, certificates, scheduled activities, properties, roles). Automatically selects FlexSearch, Groovy, or a Cloud Portal API call based on request intent.
 license: MIT
-compatibility: Requires Node.js >= 18. HAC features need HAC_URL, HAC_USERNAME, HAC_PASSWORD; Cloud Portal features need PORTAL_SUBSCRIPTION_CODE, PORTAL_TOKEN_ENDPOINT, PORTAL_CLIENT_ID, PORTAL_CLIENT_SECRET, PORTAL_RESOURCE (in .env). Read-only by default; writes need SAPCC_ALLOW_WRITE=true set by the user. Dependencies are installed on first use.
+compatibility: Requires Node.js >= 18. HAC features need HAC_URL, HAC_USERNAME, HAC_PASSWORD; Cloud Portal features need PORTAL_SUBSCRIPTION_CODE, PORTAL_TOKEN_ENDPOINT, PORTAL_CLIENT_ID, PORTAL_CLIENT_SECRET, PORTAL_RESOURCE (in .env). Read-only by default; writes need SAPCC_ALLOW_WRITE=true set by the user. Dependencies must be installed explicitly (npm install) before first use.
 metadata: {"author":"eljoujat","version":"2.2.0","homepage":"https://github.com/eljoujat/sapcc-skill","tags":["sapcommerce","hybris","groovy","flexiblesearch","ccv2","sap","cloud-portal","devops"]}
 ---
 
@@ -26,7 +26,7 @@ Works with **Claude Code, Cursor, Copilot, Codex, Pi** and any agent compatible 
 
 ## Setup
 
-Dependencies are **installed automatically** the first time `execute.js` or `portal.js` runs — no manual `npm install` needed.
+Before first use, install the Node.js dependencies explicitly in the skill directory (`npm install`, after reviewing `package.json`). The scripts never install packages themselves; if dependencies are missing they return a JSON error with instructions.
 
 Create a `.env` file in your project root (or in the skill directory as fallback):
 

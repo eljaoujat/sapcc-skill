@@ -46,8 +46,8 @@ async function main() {
   if (violations.length) throw new PolicyError(violations);
 
   // ── Phase 2: dependencies, credentials, endpoint policy ──────────────────
-  const { ensureDeps, loadEnv } = require('./lib/deps');
-  ensureDeps({ pkg: 'sapcc-portal-cli', stampName: '.sapcc-portal-installed', tag: 'sapcc-skill' });
+  const { assertDependencies, loadEnv } = require('./lib/deps');
+  assertDependencies({ pkgs: ['sapcc-portal-cli', 'dotenv'] });
   const envLoaded = loadEnv({ envFilePath: flags['env-file'], debugVar: 'PORTAL_DEBUG', tag: 'sapcc-skill' });
 
   policyLib.assertAllowedUrl(process.env.PORTAL_API_URL || DEFAULT_API_URL, { label: 'PORTAL_API_URL', suffixes: ['commerce.ondemand.com'], policy });
@@ -59,8 +59,8 @@ async function main() {
   try {
     ({ createClient } = require(require.resolve('sapcc-portal-cli', { paths: [__dirname, path.join(__dirname, '..'), process.cwd()] })));
   } catch (_) {
-    const e = new Error('sapcc-portal-cli not found after auto-install attempt.');
-    e.detail = `Run manually: cd ${path.join(__dirname, '..')} && npm install`;
+    const e = new Error('sapcc-portal-cli is not installed.');
+    e.detail = `Install dependencies explicitly: cd ${path.join(__dirname, '..')} && npm install`;
     throw e;
   }
 

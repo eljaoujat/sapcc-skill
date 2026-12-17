@@ -98,8 +98,8 @@ async function main() {
   if (violations.length) throw new PolicyError(violations);
 
   // ── Phase 2: dependencies, credentials, endpoint policy ──────────────────
-  const { ensureDeps, loadEnv } = require('./lib/deps');
-  ensureDeps({ pkg: 'sapcc-hac-client', stampName: '.sapcc-hac-installed', tag: 'sapcc-skill' });
+  const { assertDependencies, loadEnv } = require('./lib/deps');
+  assertDependencies({ pkgs: ['sapcc-hac-client', 'dotenv'] });
   const envLoaded = loadEnv({ envFilePath: flags['env-file'], debugVar: 'HAC_DEBUG', tag: 'sapcc-skill' });
 
   if (process.env.HAC_URL) {
@@ -117,8 +117,8 @@ async function main() {
   try {
     ({ createClient } = require(require.resolve('sapcc-hac-client', { paths: [__dirname, path.join(__dirname, '..'), process.cwd()] })));
   } catch (_) {
-    const e = new Error('sapcc-hac-client not found after auto-install attempt.');
-    e.detail = `Run manually: cd ${path.join(__dirname, '..')} && npm install`;
+    const e = new Error('sapcc-hac-client is not installed.');
+    e.detail = `Install dependencies explicitly: cd ${path.join(__dirname, '..')} && npm install`;
     throw e;
   }
 

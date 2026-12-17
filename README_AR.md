@@ -37,6 +37,8 @@
 ```bash
 # أي وكيل (Claude Code, Cursor, Copilot, Pi, ...)
 npx skills add github:eljoujat/sapcc-skill
+# ثبّت التبعيات يدوياً في مجلد المهارة بعد مراجعة package.json:
+cd <skill-dir> && npm install
 ```
 
 ```bash
@@ -52,6 +54,8 @@ git clone https://github.com/eljoujat/sapcc-skill.git \
   ~/.claude/skills/sapcc-skill
 cd ~/.claude/skills/sapcc-skill && npm install
 ```
+
+لا تثبّت السكريبتات التبعيات تلقائياً. راجع `package.json` ثم شغّل `npm install` في مجلد المهارة قبل استخدام أيٍّ من السكريبتات.
 
 ### 2. إعداد بيانات الاعتماد
 
