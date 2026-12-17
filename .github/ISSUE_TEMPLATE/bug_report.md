@@ -3,7 +3,7 @@ name: Bug Report
 about: Report a problem with sapcc-skill
 title: '[BUG] '
 labels: bug
-assignees: eljoujat
+assignees: eljaoujat
 ---
 
 ## Describe the bug
