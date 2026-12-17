@@ -1,6 +1,6 @@
 ---
 name: sapcc-skill
-description: SAP Commerce Cloud skill for querying, administrating and operating a SAP CC instance, including Cloud Portal DevOps operations. Use this skill when the user asks to query, inspect, modify or administrate SAP Commerce Cloud data (products, orders, customers, cronjobs, business logic) via HAC, or to manage CCv2 Cloud Portal resources (environments, builds, deployments, backups, scaling, endpoints, certificates, scheduled activities, properties, roles). Automatically selects FlexSearch, Groovy, or a Cloud Portal API call based on request intent.
+description: SAP Commerce Cloud skill for querying, administrating and operating a SAP CC instance, including Cloud Portal DevOps operations. Use this skill when the user asks to query, inspect, modify or administrate SAP Commerce Cloud data (products, orders, customers, cronjobs, business logic) via HAC, or to manage CCv2 Cloud Portal resources (environments, builds, deployments, backups, scaling, endpoints, certificates, scheduled activities, properties, roles). Automatically selects FlexSearch, Groovy, or a Cloud Portal API call based on request intent. Also use it to set up or troubleshoot the skill itself (.env credentials, HAC_URL, health check): the agent checks the setup first and guides the user to complete it.
 license: MIT
 compatibility: Requires Node.js >= 18. HAC features need HAC_URL, HAC_USERNAME, HAC_PASSWORD; Cloud Portal features need PORTAL_SUBSCRIPTION_CODE, PORTAL_TOKEN_ENDPOINT, PORTAL_CLIENT_ID, PORTAL_CLIENT_SECRET, PORTAL_RESOURCE (in .env). Read-only by default; writes need SAPCC_ALLOW_WRITE=true set by the user. Dependencies must be installed explicitly (npm install) before first use.
 metadata: {"author":"eljoujat","version":"2.2.0","homepage":"https://github.com/eljoujat/sapcc-skill","tags":["sapcommerce","hybris","groovy","flexiblesearch","ccv2","sap","cloud-portal","devops"]}
@@ -24,22 +24,24 @@ Works with **Claude Code, Cursor, Copilot, Codex, Pi** and any agent compatible 
 
 ---
 
-## Setup
+## Setup (agent: guide the user, step by step)
 
-Before first use, install the Node.js dependencies explicitly in the skill directory (`npm install`, after reviewing `package.json`). The scripts never install packages themselves; if dependencies are missing they return a JSON error with instructions.
+**Before running any query or Portal command, make sure the skill is configured — and help the user get there if it is not.**
 
-Create a `.env` file in your project root (or in the skill directory as fallback):
+1. **Check**: `node <skill-dir>/scripts/setup.js --json` (read-only; never prints secrets). It reports Node, dependencies, the `.env` location, and each variable as `ok` / `missing` / `placeholder`, plus `nextSteps`.
+2. **Dependencies missing** → the scripts never install anything. Show `package.json`, **ask the user for approval**, then run `npm install` in the skill directory.
+3. **`.env` missing** → ask the user, then `node <skill-dir>/scripts/setup.js --init` (creates `.env` from the template, mode 600, never overwrites).
+4. **Variables missing or still placeholders** → tell the user which ones (names only) and explain where to find each (see [`references/setup-guide.md`](references/setup-guide.md)). Offer to fill the non-secret ones if they give you the values. **Secrets (`HAC_PASSWORD`, `PORTAL_CLIENT_SECRET`) must be typed by the user directly into `.env`** — never ask for them in chat, never `cat`/print `.env`.
+5. **Re-run `setup.js`**, then verify: `execute.js --health-check` and/or `portal.js --health-check`. Run from the directory containing `.env`, or pass `--env-file <path>`.
+6. **`HAC_URL` unclear or health-check fails with a CSRF error** → `node <skill-dir>/scripts/portal.js endpoints list <environmentCode>` shows the exposed URLs; confirm the HAC host with the user instead of guessing hostnames. Never use `curl -k`.
 
-```bash
-cp <skill-dir>/.env.example .env
-# Then fill in your values
-```
+The scripts also refuse to run (before any network call) when required variables are missing or still contain the template values.
 
 Required `.env` variables for HAC (Groovy/FlexSearch):
 ```
-HAC_URL=https://backoffice.<your-instance>.commerce.ondemand.com
-HAC_USERNAME=admin
-HAC_PASSWORD=your_password
+HAC_URL=https://<host-serving-hac>.<your-instance>.commerce.ondemand.com   # no trailing slash, no /hac
+HAC_USERNAME=<dedicated technical user>
+HAC_PASSWORD=<typed by the user>
 HAC_IGNORE_SSL=false     # only for loopback/self-hosted dev; refused on *.commerce.ondemand.com
 HAC_TIMEOUT=30000
 ```
@@ -50,17 +52,12 @@ PORTAL_API_URL=https://portalapi.commerce.ondemand.com/v2
 PORTAL_SUBSCRIPTION_CODE=your_subscription_code
 PORTAL_TOKEN_ENDPOINT=https://ycloud.accounts.ondemand.com/oauth2/token
 PORTAL_CLIENT_ID=your_client_id
-PORTAL_CLIENT_SECRET=your_client_secret
+PORTAL_CLIENT_SECRET=<typed by the user>
 PORTAL_RESOURCE=your_resource_urn
 PORTAL_TIMEOUT=30000
 ```
 
-Verify setup:
-
-```bash
-node <skill-dir>/scripts/execute.js --health-check
-node <skill-dir>/scripts/portal.js --health-check
-```
+HAC and Cloud Portal are independent: configure only what the user needs.
 
 ---
 

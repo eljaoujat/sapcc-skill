@@ -94,7 +94,8 @@ PORTAL_RESOURCE=your_resource_urn
 ### 3. Verify
 
 ```bash
-node <skill-dir>/scripts/setup.js                      # checks deps + .env (HAC & Portal)
+node <skill-dir>/scripts/setup.js                      # checks deps + .env (HAC & Portal), tells you what to fill
+node <skill-dir>/scripts/setup.js --init                # create .env from the template (never overwrites)
 node <skill-dir>/scripts/execute.js --health-check     # tests HAC authentication
 node <skill-dir>/scripts/portal.js --health-check      # tests Cloud Portal authentication
 ```
@@ -264,6 +265,7 @@ The skill loads these on-demand when needed:
 | [references/flexsearch-guide.md](references/flexsearch-guide.md) | FlexibleSearch syntax, type names, join examples, caveats |
 | [references/groovy-patterns.md](references/groovy-patterns.md) | Spring bean names, service patterns, ImpEx, cronjobs |
 | [references/sap-cc-types.md](references/sap-cc-types.md) | SAP CC type reference (Product, Order, User, StockLevel…) |
+| [references/setup-guide.md](references/setup-guide.md) | Assisted setup: where to find each `.env` value, finding the right `HAC_URL`, connection troubleshooting |
 | [references/portal-guide.md](references/portal-guide.md) | Cloud Portal command reference: builds, deployments, environments, backups, scaling, endpoints, certificates, activities, properties, roles |
 
 ---

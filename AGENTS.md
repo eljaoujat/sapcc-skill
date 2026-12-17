@@ -36,9 +36,10 @@ sapcc-skill/
 │   ├── lib/                          # policy, args, groovy-scan, portal-commands (pure, unit-tested)
 │   ├── execute.js                    # ★ HAC ENTRY POINT — Groovy / FlexSearch CLI runner
 │   ├── portal.js                     # ★ CLOUD PORTAL ENTRY POINT — builds/deployments/envs/... CLI runner
-│   └── setup.js                      # Setup health checker (deps + .env validation, both HAC & Portal)
+│   └── setup.js                      # Setup checker + onboarding assistant (--json, --init)
 │
 ├── references/                       # Agent-readable reference docs (loaded on demand)
+│   ├── setup-guide.md                # Assisted .env setup, finding HAC_URL, connection troubleshooting
 │   ├── decision-guide.md             # FlexSearch vs Groovy decision matrix
 │   ├── flexsearch-guide.md           # FlexibleSearch syntax, types, 30+ example queries
 │   ├── groovy-patterns.md            # Groovy patterns, Spring bean names, service examples
@@ -179,14 +180,20 @@ any side effects.
 
 ## Key File: `scripts/setup.js`
 
-A diagnostic tool (not used at runtime). Checks:
-1. Node.js >= 18
-2. `sapcc-hac-client` resolvable
-3. `sapcc-portal-cli` resolvable
-4. `dotenv` resolvable
-5. `.env` file exists with `HAC_URL`, `HAC_USERNAME`, `HAC_PASSWORD` set (required) and `PORTAL_*` vars (warns only if missing)
+Setup checker and onboarding assistant (not used at runtime). Read-only unless `--init` is given. Uses `scripts/lib/env-check.js` (pure, unit-tested).
 
-Run it when troubleshooting a broken environment.
+| Flag | Effect |
+|---|---|
+| *(none)* | Human checklist: Node >= 18, `sapcc-hac-client`, `sapcc-portal-cli`, `dotenv`, `.env` location, each HAC / Portal variable as `ok` / `missing` / `placeholder`, and "Next steps" |
+| `--json` | Same report, machine-readable (`success`, `packages`, `hac`, `portal`, `nextSteps`) — **agents should use this** |
+| `--init` | Create `.env` from `.env.example` (mode 600, never overwrites) |
+| `--env-file <p>` | Inspect / initialise this file instead of `./.env` |
+
+Secret values (`HAC_PASSWORD`, `PORTAL_CLIENT_SECRET`) are never printed. Exit `0` when ready (HAC and/or Portal configured), `1` otherwise.
+
+### Agent onboarding rule
+
+Before the first query, the agent must verify the setup and **assist the user** in completing it: run `setup.js --json`, ask approval before `npm install`, offer `--init`, name the missing variables and explain where to find them ([`references/setup-guide.md`](references/setup-guide.md)). Secrets are typed by the user into `.env`, never pasted in chat; the agent never reads or prints `.env`. `execute.js` / `portal.js` also refuse to run (before any network call) when required variables are missing or still hold template values, and add a `detail` hint for CSRF / network / authentication failures.
 
 ---
 
